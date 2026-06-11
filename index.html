@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FinOS" />
+    <meta name="description" content="Personal Finance Operating System" />
+
+    <title>FinOS — Personal Finance</title>
+
+    <!-- Preconnect for fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+
+    <!-- App Stylesheets -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+
+    <!-- App Shell -->
+    <div id="app" class="app-shell">
+
+      <!-- Header Bar -->
+      <header id="app-header" class="app-header" role="banner">
+        <div class="header-inner">
+          <div class="header-left">
+            <span class="app-logo" aria-hidden="true">◈</span>
+            <span class="app-name">FinOS</span>
+          </div>
+          <div class="header-right">
+            <span id="header-month-label" class="header-month"></span>
+            <button
+              id="btn-month-picker"
+              class="icon-btn"
+              aria-label="Select month"
+              title="Select month"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </button>
+            <button
+              id="btn-notifications"
+              class="icon-btn"
+              aria-label="Notifications"
+              title="Notifications"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Month Picker Modal -->
+      <div id="modal-month-picker" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Select month">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 class="modal-title">Select Month</h2>
+            <button class="icon-btn modal-close" data-close="modal-month-picker" aria-label="Close">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <div id="month-picker-body" class="month-picker-body"></div>
+        </div>
+      </div>
+
+      <!-- Main Content Area -->
+      <main id="main-content" class="main-content" role="main">
+
+        <!-- ═══════════════════════════════
+             PAGE: HOME
+        ═══════════════════════════════ -->
+        <section id="page-home" class="page active" aria-label="Home">
+
+          <!-- Net Worth Hero Card -->
+          <div class="hero-card glass-card">
+            <div class="hero-label">Net Worth</div>
+            <div class="hero-amount" id="hw-net-worth">₹0</div>
+            <div class="hero-sub" id="hw-net-worth-change">
+              <span class="delta-badge" id="hw-nw-delta">—</span>
+              <span class="delta-label">vs last month</span>
+            </div>
+            <button class="edit-hero-btn" id="btn-edit-net-worth" aria-label="Edit Net Worth">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              Edit
+            </button>
+          </div>
+
+          <!-- Summary Cards Grid -->
+          <div class="summary-grid">
+
+            <div class="summary-card glass-card" id="card-investments" data-field="totalInvestments">
+              <div class="summary-card-icon invest-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                  <polyline points="16 7 22 7 22 13"/>
+                </svg>
+              </div>
+              <div class="summary-card-label">Investments</div>
+              <div class="summary-card-value" id="hw-investments">₹0</div>
+              <button class="card-edit-btn" aria-label="Edit Investments">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="summary-card glass-card" id="card-emergency" data-field="emergencyFund">
+              <div class="summary-card-icon emergency-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div class="summary-card-label">Emergency Fund</div>
+              <div class="summary-card-value" id="hw-emergency">₹0</div>
+              <button class="card-edit-btn" aria-label="Edit Emergency Fund">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="summary-card glass-card" id="card-cash" data-field="cashAvailable">
+              <div class="summary-card-icon cash-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+              </div>
+              <div class="summary-card-label">Cash</div>
+              <div class="summary-card-value" id="hw-cash">₹0</div>
+              <button class="card-edit-btn" aria-label="Edit Cash">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="summary-card glass-card" id="card-savings" data-field="monthlySavings">
+              <div class="summary-card-icon savings-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </div>
+              <div class="summary-card-label">Monthly Savings</div>
+              <div class="summary-card-value" id="hw-savings">₹0</div>
+              <button class="card-edit-btn" aria-label="Edit Monthly Savings">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Active Goal Card -->
+          <div class="section-header">
+            <h2 class="section-title">Active Goal</h2>
+            <button class="text-btn" id="btn-view-all-goals" aria-label="View all goals">View All</button>
+          </div>
+          <div id="home-active-goal" class="active-goal-card glass-card">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">🎯</span>
+              <p>No active goal yet.<br/>Add one in Goals.</p>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="section-header">
+            <h2 class="section-title">Quick Add</h2>
+          </div>
+          <div class="quick-actions-row">
+            <button class="quick-action-btn" id="qa-add-expense" aria-label="Add expense">
+              <span class="qa-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </span>
+              <span>Expense</span>
+            </button>
+            <button class="quick-action-btn" id="qa-add-investment" aria-label="Add investment">
+              <span class="qa-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                  <polyline points="16 7 22 7 22 13"/>
+                </svg>
+              </span>
+              <span>Investment</span>
+            </button>
+            <button class="quick-action-btn" id="qa-add-goal" aria-label="Add goal">
+              <span class="qa-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <circle cx="12" cy="12" r="6"/>
+                  <circle cx="12" cy="12" r="2"/>
+                </svg>
+              </span>
+              <span>Goal</span>
+            </button>
+          </div>
+
+          <!-- This Month Summary -->
+          <div class="section-header">
+            <h2 class="section-title">This Month</h2>
+            <span id="home-current-month-label" class="section-sub"></span>
+          </div>
+          <div class="month-summary-row">
+            <div class="month-stat-card glass-card">
+              <div class="month-stat-label">Income</div>
+              <div class="month-stat-value income-color" id="hw-month-income">₹0</div>
+            </div>
+            <div class="month-stat-card glass-card">
+              <div class="month-stat-label">Expenses</div>
+              <div class="month-stat-value expense-color" id="hw-month-expense">₹0</div>
+            </div>
+            <div class="month-stat-card glass-card">
+              <div class="month-stat-label">Saved</div>
+              <div class="month-stat-value savings-color" id="hw-month-saved">₹0</div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ═══════════════════════════════
+             PAGE: EXPENSES
+        ═══════════════════════════════ -->
+        <section id="page-expenses" class="page hidden" aria-label="Expenses">
+
+          <!-- Expense Filters -->
+          <div class="page-toolbar">
+            <div class="filter-chips" id="expense-person-filter" role="group" aria-label="Filter by person">
+              <button class="chip active" data-value="all">All</button>
+              <button class="chip" data-value="Me">Me</button>
+              <button class="chip" data-value="Partner">Partner</button>
+            </div>
+            <div class="toolbar-actions">
+              <button class="icon-btn" id="btn-filter-expenses" aria-label="Filter expenses">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                </svg>
+              </button>
+              <button class="icon-btn" id="btn-sort-expenses" aria-label="Sort expenses">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6"/>
+                  <line x1="8" y1="12" x2="21" y2="12"/>
+                  <line x1="8" y1="18" x2="21" y2="18"/>
+                  <line x1="3" y1="6" x2="3.01" y2="6"/>
+                  <line x1="3" y1="12" x2="3.01" y2="12"/>
+                  <line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Expense Month Total -->
+          <div class="expense-month-total glass-card">
+            <div class="emt-row">
+              <div class="emt-block">
+                <span class="emt-label">Total Spent</span>
+                <span class="emt-value expense-color" id="exp-total-amount">₹0</span>
+              </div>
+              <div class="emt-block">
+                <span class="emt-label">Transactions</span>
+                <span class="emt-value" id="exp-total-count">0</span>
+              </div>
+              <div class="emt-block">
+                <span class="emt-label">Top Category</span>
+                <span class="emt-value" id="exp-top-category">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Filter Row -->
+          <div class="category-scroll-row" id="expense-category-filter" role="group" aria-label="Filter by category">
+            <button class="cat-chip active" data-cat="all">All</button>
+            <button class="cat-chip" data-cat="Food">Food</button>
+            <button class="cat-chip" data-cat="Travel">Travel</button>
+            <button class="cat-chip" data-cat="Shopping">Shopping</button>
+            <button class="cat-chip" data-cat="Entertainment">Entertainment</button>
+            <button class="cat-chip" data-cat="Medical">Medical</button>
+            <button class="cat-chip" data-cat="Family">Family</button>
+            <button class="cat-chip" data-cat="Bills">Bills</button>
+            <button class="cat-chip" data-cat="Investment">Investment</button>
+            <button class="cat-chip" data-cat="Education">Education</button>
+            <button class="cat-chip" data-cat="Miscellaneous">Misc</button>
+          </div>
+
+          <!-- Expense List -->
+          <div id="expense-list" class="item-list" role="list" aria-label="Expense entries">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">💸</span>
+              <p>No expenses this month.<br/>Tap + to add one.</p>
+            </div>
+          </div>
+
+          <!-- FAB Add Expense -->
+          <button class="fab" id="fab-add-expense" aria-label="Add expense">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+
+        </section>
+
+        <!-- ═══════════════════════════════
+             PAGE: GOALS
+        ═══════════════════════════════ -->
+        <section id="page-goals" class="page hidden" aria-label="Goals">
+
+          <div class="page-toolbar">
+            <div class="filter-chips" id="goals-status-filter" role="group" aria-label="Filter by status">
+              <button class="chip active" data-value="all">All</button>
+              <button class="chip" data-value="active">Active</button>
+              <button class="chip" data-value="paused">Paused</button>
+              <button class="chip" data-value="completed">Done</button>
+            </div>
+          </div>
+
+          <!-- Goals Total -->
+          <div class="goals-summary glass-card">
+            <div class="gs-item">
+              <span class="gs-label">Total Saved</span>
+              <span class="gs-value" id="goals-total-saved">₹0</span>
+            </div>
+            <div class="gs-divider" aria-hidden="true"></div>
+            <div class="gs-item">
+              <span class="gs-label">Total Target</span>
+              <span class="gs-value" id="goals-total-target">₹0</span>
+            </div>
+            <div class="gs-divider" aria-hidden="true"></div>
+            <div class="gs-item">
+              <span class="gs-label">Goals</span>
+              <span class="gs-value" id="goals-count">0</span>
+            </div>
+          </div>
+
+          <!-- Goals List -->
+          <div id="goals-list" class="item-list" role="list" aria-label="Goals">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">🎯</span>
+              <p>No goals yet.<br/>Tap + to add your first goal.</p>
+            </div>
+          </div>
+
+          <!-- FAB Add Goal -->
+          <button class="fab" id="fab-add-goal" aria-label="Add goal">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+
+        </section>
+
+        <!-- ═══════════════════════════════
+             PAGE: INVESTMENTS
+        ═══════════════════════════════ -->
+        <section id="page-investments" class="page hidden" aria-label="Investments">
+
+          <div class="page-toolbar">
+            <div class="filter-chips" id="invest-category-filter" role="group" aria-label="Filter by category">
+              <button class="chip active" data-value="all">All</button>
+              <button class="chip" data-value="Mutual Fund">MF</button>
+              <button class="chip" data-value="Stocks">Stocks</button>
+              <button class="chip" data-value="Gold">Gold</button>
+              <button class="chip" data-value="FD">FD</button>
+              <button class="chip" data-value="PPF">PPF</button>
+              <button class="chip" data-value="EPF">EPF</button>
+              <button class="chip" data-value="Cash">Cash</button>
+            </div>
+          </div>
+
+          <!-- Investments Summary -->
+          <div class="invest-summary glass-card">
+            <div class="is-row">
+              <div class="is-block">
+                <span class="is-label">Total Invested</span>
+                <span class="is-value" id="inv-total-invested">₹0</span>
+              </div>
+              <div class="is-block">
+                <span class="is-label">Current Value</span>
+                <span class="is-value invest-color" id="inv-current-value">₹0</span>
+              </div>
+              <div class="is-block">
+                <span class="is-label">Returns</span>
+                <span class="is-value" id="inv-returns">₹0</span>
+              </div>
+            </div>
+            <!-- Allocation Mini Bar -->
+            <div class="allocation-bar" id="invest-allocation-bar" aria-label="Investment allocation"></div>
+            <div class="allocation-legend" id="invest-allocation-legend"></div>
+          </div>
+
+          <!-- Investment List -->
+          <div id="investments-list" class="item-list" role="list" aria-label="Investments">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">📈</span>
+              <p>No investments yet.<br/>Tap + to start tracking.</p>
+            </div>
+          </div>
+
+          <!-- FAB Add Investment -->
+          <button class="fab" id="fab-add-investment" aria-label="Add investment">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+
+        </section>
+
+        <!-- ═══════════════════════════════
+             PAGE: ANALYTICS
+        ═══════════════════════════════ -->
+        <section id="page-analytics" class="page hidden" aria-label="Analytics">
+
+          <div class="page-toolbar">
+            <div class="filter-chips" id="analytics-range-filter" role="group" aria-label="Time range">
+              <button class="chip active" data-value="3">3M</button>
+              <button class="chip" data-value="6">6M</button>
+              <button class="chip" data-value="12">12M</button>
+            </div>
+          </div>
+
+          <!-- Chart: Monthly Expense Trend -->
+          <div class="chart-card glass-card">
+            <h3 class="chart-title">Monthly Expenses</h3>
+            <div class="chart-wrap">
+              <canvas id="chart-expense-trend" aria-label="Monthly expense trend chart" role="img"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart: Category Breakdown -->
+          <div class="chart-card glass-card">
+            <h3 class="chart-title">Category Breakdown</h3>
+            <div class="chart-wrap chart-wrap-sm">
+              <canvas id="chart-category" aria-label="Expense category breakdown chart" role="img"></canvas>
+            </div>
+            <div id="category-legend" class="chart-legend"></div>
+          </div>
+
+          <!-- Chart: Investment Allocation -->
+          <div class="chart-card glass-card">
+            <h3 class="chart-title">Investment Allocation</h3>
+            <div class="chart-wrap chart-wrap-sm">
+              <canvas id="chart-investment-alloc" aria-label="Investment allocation chart" role="img"></canvas>
+            </div>
+            <div id="investment-alloc-legend" class="chart-legend"></div>
+          </div>
+
+          <!-- Chart: Goal Progress -->
+          <div class="chart-card glass-card">
+            <h3 class="chart-title">Goal Progress</h3>
+            <div id="goals-progress-bars" class="goals-progress-list"></div>
+          </div>
+
+          <!-- Chart: Savings Trend -->
+          <div class="chart-card glass-card">
+            <h3 class="chart-title">Savings Trend</h3>
+            <div class="chart-wrap">
+              <canvas id="chart-savings-trend" aria-label="Savings trend chart" role="img"></canvas>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ═══════════════════════════════
+             PAGE: SETTINGS
+        ═══════════════════════════════ -->
+        <section id="page-settings" class="page hidden" aria-label="Settings">
+
+          <div class="settings-group">
+            <div class="settings-group-label">Data Export</div>
+
+            <button class="settings-row glass-card" id="btn-export-expenses">
+              <span class="settings-row-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </span>
+              <span class="settings-row-text">Export Expenses</span>
+              <span class="settings-row-arrow" aria-hidden="true">›</span>
+            </button>
+
+            <button class="settings-row glass-card" id="btn-export-investments">
+              <span class="settings-row-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </span>
+              <span class="settings-row-text">Export Investments</span>
+              <span class="settings-row-arrow" aria-hidden="true">›</span>
+            </button>
+
+            <button class="settings-row glass-card" id="btn-export-goals">
+              <span class="settings-row-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </span>
+              <span class="settings-row-text">Export Goals</span>
+              <span class="settings-row-arrow" aria-hidden="true">›</span>
+            </button>
+
+            <button class="settings-row glass-card" id="btn-export-all">
+              <span class="settings-row-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </span>
+              <span class="settings-row-text">Export Full Dashboard</span>
+              <span class="settings-row-badge">JSON</span>
+              <span class="settings-row-arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-label">Data Import</div>
+
+            <label class="settings-row glass-card" id="btn-import-data" tabindex="0" role="button">
+              <span class="settings-row-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </span>
+              <span class="settings-row-text">Import JSON Data</span>
+              <span class="settings-row-arrow" aria-hidden="true">›</span>
+              <input type="file" id="import-file-input" accept=".json" class="visually-hidden" aria-label="Import JSON file" />
+            </label>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-label">Emergency Fund</div>
+
+            <button class="settings-row glass-card" id="btn-open-emergency">
+              <span class="settings-row-icon emergency-icon-sm" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </span>
+              <span class="settings-row-text">Manage Emergency Fund</span>
+              <span class="settings-row-arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-label">Appearance</div>
+
+            <div class="settings-row glass-card settings-row-toggle">
+              <span class="settings-row-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="5"/>
+                  <line x1="12" y1="1" x2="12" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="23"/>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                  <line x1="1" y1="12" x2="3" y2="12"/>
+                  <line x1="21" y1="12" x2="23" y2="12"/>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+              </span>
+              <span class="settings-row-text">Light Mode</span>
+              <label class="toggle-switch" aria-label="Toggle light mode">
+                <input type="checkbox" id="toggle-theme" role="switch" />
+                <span class="toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-label">Danger Zone</div>
+
+            <button class="settings-row glass-card settings-row-danger" id="btn-reset-dashboard">
+              <span class="settings-row-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="1 4 1 10 7 10"/>
+                  <path d="M3.51 15a9 9 0 1 0 .49-4.95"/>
+                </svg>
+              </span>
+              <span class="settings-row-text">Reset Dashboard</span>
+              <span class="settings-row-arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+
+          <div class="settings-footer">
+            <p class="settings-version">FinOS v1.0.0</p>
+            <p class="settings-note">Data stored locally on this device.</p>
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- ═══════════════════════════════
+           BOTTOM NAVIGATION
+      ═══════════════════════════════ -->
+      <nav id="bottom-nav" class="bottom-nav" role="navigation" aria-label="Main navigation">
+        <button class="nav-item active" data-page="home" aria-label="Home" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </span>
+          <span class="nav-label">Home</span>
+        </button>
+
+        <button class="nav-item" data-page="expenses" aria-label="Expenses">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </span>
+          <span class="nav-label">Expenses</span>
+        </button>
+
+        <button class="nav-item" data-page="goals" aria-label="Goals">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <circle cx="12" cy="12" r="6"/>
+              <circle cx="12" cy="12" r="2"/>
+            </svg>
+          </span>
+          <span class="nav-label">Goals</span>
+        </button>
+
+        <button class="nav-item" data-page="investments" aria-label="Investments">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+              <polyline points="16 7 22 7 22 13"/>
+            </svg>
+          </span>
+          <span class="nav-label">Invest</span>
+        </button>
+
+        <button class="nav-item" data-page="analytics" aria-label="Analytics">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+          </span>
+          <span class="nav-label">Analytics</span>
+        </button>
+
+        <button class="nav-item" data-page="settings" aria-label="Settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2"/>
+            </svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+    </div>
+
+    <!-- ═══════════════════════════════
+         SHARED MODALS
+    ═══════════════════════════════ -->
+
+    <!-- Edit Summary Card Modal -->
+    <div id="modal-edit-summary" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-summary-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="edit-summary-title">Edit</h2>
+          <button class="icon-btn modal-close" data-close="modal-edit-summary" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="edit-summary-field" />
+          <div class="form-group">
+            <label class="form-label" for="edit-summary-value">Amount (₹)</label>
+            <input type="number" id="edit-summary-value" class="form-input" placeholder="0" min="0" inputmode="decimal" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-summary-notes">Notes</label>
+            <textarea id="edit-summary-notes" class="form-input form-textarea" placeholder="Optional notes…" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close="modal-edit-summary">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-summary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Expense Modal -->
+    <div id="modal-expense" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="expense-modal-title">Add Expense</h2>
+          <button class="icon-btn modal-close" data-close="modal-expense" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="expense-edit-id" />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="expense-date">Date</label>
+              <input type="date" id="expense-date" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="expense-person">Person</label>
+              <select id="expense-person" class="form-input form-select">
+                <option value="Me">Me</option>
+                <option value="Partner">Partner</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="expense-amount">Amount (₹)</label>
+              <input type="number" id="expense-amount" class="form-input" placeholder="0" min="0" inputmode="decimal" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="expense-category">Category</label>
+              <select id="expense-category" class="form-input form-select">
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Medical">Medical</option>
+                <option value="Family">Family</option>
+                <option value="Bills">Bills</option>
+                <option value="Investment">Investment</option>
+                <option value="Education">Education</option>
+                <option value="Miscellaneous">Miscellaneous</option>
+                <option value="custom">+ Custom…</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" id="custom-category-group" style="display:none;">
+            <label class="form-label" for="expense-custom-category">Custom Category</label>
+            <input type="text" id="expense-custom-category" class="form-input" placeholder="Enter category name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="expense-description">Description</label>
+            <input type="text" id="expense-description" class="form-input" placeholder="e.g. Lunch at Zomato" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close="modal-expense">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-expense">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Goal Modal -->
+    <div id="modal-goal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="goal-modal-title">Add Goal</h2>
+          <button class="icon-btn modal-close" data-close="modal-goal" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="goal-edit-id" />
+          <div class="form-group">
+            <label class="form-label" for="goal-name">Goal Name</label>
+            <input type="text" id="goal-name" class="form-input" placeholder="e.g. Wedding, House, Vacation" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="goal-target">Target (₹)</label>
+              <input type="number" id="goal-target" class="form-input" placeholder="500000" min="0" inputmode="decimal" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="goal-current">Saved So Far (₹)</label>
+              <input type="number" id="goal-current" class="form-input" placeholder="0" min="0" inputmode="decimal" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goal-date">Target Date</label>
+            <input type="date" id="goal-date" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="goal-notes">Notes</label>
+            <textarea id="goal-notes" class="form-input form-textarea" placeholder="Optional notes…" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close="modal-goal">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-goal">Save Goal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Investment Modal -->
+    <div id="modal-investment" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="investment-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="investment-modal-title">Add Investment</h2>
+          <button class="icon-btn modal-close" data-close="modal-investment" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="investment-edit-id" />
+          <div class="form-group">
+            <label class="form-label" for="investment-name">Name</label>
+            <input type="text" id="investment-name" class="form-input" placeholder="e.g. Nifty 50 Index Fund" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="investment-category">Category</label>
+            <select id="investment-category" class="form-input form-select">
+              <option value="Mutual Fund">Mutual Fund</option>
+              <option value="Stocks">Stocks</option>
+              <option value="Gold">Gold</option>
+              <option value="FD">FD</option>
+              <option value="PPF">PPF</option>
+              <option value="EPF">EPF</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="investment-monthly">Monthly SIP (₹)</label>
+              <input type="number" id="investment-monthly" class="form-input" placeholder="0" min="0" inputmode="decimal" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="investment-invested">Total Invested (₹)</label>
+              <input type="number" id="investment-invested" class="form-input" placeholder="0" min="0" inputmode="decimal" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="investment-value">Current Value (₹)</label>
+            <input type="number" id="investment-value" class="form-input" placeholder="0" min="0" inputmode="decimal" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="investment-notes">Notes</label>
+            <textarea id="investment-notes" class="form-input form-textarea" placeholder="Optional notes…" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close="modal-investment">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-investment">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Emergency Fund Modal -->
+    <div id="modal-emergency" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="emergency-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="emergency-modal-title">Emergency Fund</h2>
+          <button class="icon-btn modal-close" data-close="modal-emergency" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="ef-current">Current Amount (₹)</label>
+              <input type="number" id="ef-current" class="form-input" placeholder="0" min="0" inputmode="decimal" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ef-target">Target Amount (₹)</label>
+              <input type="number" id="ef-target" class="form-input" placeholder="300000" min="0" inputmode="decimal" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ef-notes">Notes</label>
+            <textarea id="ef-notes" class="form-input form-textarea" placeholder="e.g. 6 months expenses" rows="2"></textarea>
+          </div>
+          <div class="ef-progress-wrap">
+            <div class="ef-progress-bar-bg">
+              <div class="ef-progress-bar-fill" id="ef-progress-fill"></div>
+            </div>
+            <span class="ef-progress-pct" id="ef-progress-pct">0%</span>
+          </div>
+          <div class="section-header" style="margin-top: 16px;">
+            <h3 class="section-title" style="font-size:14px;">Monthly History</h3>
+          </div>
+          <div id="ef-history-list" class="ef-history-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close="modal-emergency">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-emergency">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="modal-confirm-delete" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
+      <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+          <h2 class="modal-title" id="confirm-delete-title">Confirm Delete</h2>
+        </div>
+        <div class="modal-body">
+          <p class="confirm-text" id="confirm-delete-text">Are you sure you want to delete this item? This cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close="modal-confirm-delete">Cancel</button>
+          <button class="btn btn-danger" id="btn-confirm-delete">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- App Scripts -->
+    <script src="storage.js"></script>
+    <script src="charts.js"></script>
+    <script src="export.js"></script>
+    <script src="app.js"></script>
+
+  </body>
+</html>
